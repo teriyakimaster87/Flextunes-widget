@@ -1,0 +1,23 @@
+name: Build FlexTunes APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o FlexTunes-source.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p FlexTunes assembleDebug --stacktrace
+      - run: cp FlexTunes/app/build/outputs/apk/debug/app-debug.apk FlexTunes.apk
+      - run: gh release create "v1.0-${{ github.run_number }}" FlexTunes.apk --title "FlexTunes ${{ github.run_number }}" --notes "Install FlexTunes.apk on your phone"
+        env:
+          GH_TOKEN: ${{ github.token }}
